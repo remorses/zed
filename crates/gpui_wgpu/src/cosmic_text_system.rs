@@ -275,6 +275,7 @@ impl CosmicTextSystemState {
 
     #[profiling::function]
     fn add_fonts(&mut self, fonts: Vec<Cow<'static, [u8]>>) -> Result<()> {
+        self.font_ids_by_family_cache.clear();
         let db = self.font_system.db_mut();
         for bytes in fonts {
             db.load_font_source(cosmic_text::fontdb::Source::Binary(Arc::new(bytes)));
@@ -1082,6 +1083,19 @@ mod tests {
             font_id,
         }];
         Ok(text_system.layout_line(text, gpui::px(14.0), &runs))
+    }
+
+    #[test]
+    fn add_fonts_invalidates_cached_missing_family() -> Result<()> {
+        const LILEX: &[u8] = include_bytes!("../../../assets/fonts/lilex/Lilex-Regular.ttf");
+        let text_system = CosmicTextSystem::new_without_system_fonts("IBM Plex Sans");
+        text_system.add_fonts(vec![Cow::Borrowed(IBM_PLEX)])?;
+
+        assert!(text_system.font_id(&gpui::font("Lilex")).is_err());
+
+        text_system.add_fonts(vec![Cow::Borrowed(LILEX)])?;
+        assert!(text_system.font_id(&gpui::font("Lilex")).is_ok());
+        Ok(())
     }
 
     /// Mirrors the original crash: mixed-direction text reaching the shaper
