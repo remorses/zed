@@ -95,6 +95,9 @@ pub(crate) trait LinuxClient {
     fn window_stack(&self) -> Option<Vec<AnyWindowHandle>>;
     fn run(&self);
 
+    #[cfg(feature = "test-support")]
+    fn drain_foreground_for_visual_test(&self) {}
+
     #[cfg(any(feature = "wayland", feature = "x11"))]
     fn window_identifier(
         &self,
@@ -277,6 +280,11 @@ impl<P: LinuxClient + 'static> Platform for LinuxPlatform<P> {
         if let Some(mut fun) = quit {
             fun();
         }
+    }
+
+    #[cfg(feature = "test-support")]
+    fn drain_foreground_for_visual_test(&self) {
+        self.inner.drain_foreground_for_visual_test();
     }
 
     fn quit(&self) {

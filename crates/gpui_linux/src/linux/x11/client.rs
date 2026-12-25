@@ -1811,6 +1811,19 @@ impl LinuxClient for X11Client {
         event_loop.run(None, &mut self.clone(), |_| {}).log_err();
     }
 
+    #[cfg(feature = "test-support")]
+    fn drain_foreground_for_visual_test(&self) {
+        let mut event_loop = self.0.borrow_mut().event_loop.take();
+        if let Some(loop_) = event_loop.as_mut() {
+            for _ in 0..8 {
+                loop_.dispatch(Duration::ZERO, &mut self.clone()).log_err();
+            }
+        }
+        if event_loop.is_some() {
+            self.0.borrow_mut().event_loop = event_loop;
+        }
+    }
+
     fn active_window(&self) -> Option<AnyWindowHandle> {
         let state = self.0.borrow();
         state.keyboard_focused_window.and_then(|focused_window| {

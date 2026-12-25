@@ -150,6 +150,9 @@ pub trait Platform: 'static {
     /// Only macOS implements it; the default is a no-op.
     fn set_dock_badge(&self, _label: Option<&str>) {}
 
+    #[cfg(any(test, feature = "test-support"))]
+    fn drain_foreground_for_visual_test(&self) {}
+
     fn displays(&self) -> Vec<Rc<dyn PlatformDisplay>>;
     fn primary_display(&self) -> Option<Rc<dyn PlatformDisplay>>;
     fn active_window(&self) -> Option<AnyWindowHandle>;

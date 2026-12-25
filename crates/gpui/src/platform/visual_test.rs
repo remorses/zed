@@ -83,6 +83,10 @@ impl Platform for VisualTestPlatform {
         panic!("VisualTestPlatform::run should not be called in tests")
     }
 
+    fn drain_foreground_for_visual_test(&self) {
+        self.platform.drain_foreground_for_visual_test();
+    }
+
     fn quit(&self) {}
 
     fn restart(&self, _binary_path: Option<PathBuf>, _arguments: Vec<std::ffi::OsString>) {}
